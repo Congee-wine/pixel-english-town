@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 迁移第一阶段只映射认证与学习闭环所需表；与根目录现有 MySQL 表保持一致。
+model User {
+  id                String              @id @default(cuid())
+  email             String              @unique
+  password          String
+  name              String?
+  role              String              @default("user")
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  progress          UserProgress?
+  articleQuestions  ArticleQuestion[]
+  questionStates    UserQuestionState[]
+  articleCompletions ArticleCompletion[]
+
+  @@map("users")
+}
+
+model UserProgress {
+  id                     String   @id @default(cuid())
+  userId                 String   @unique
+  completedArticleIds    Json     @default("[]")
+  totalDaysLearned       Int      @default(0)
+  totalArticlesCompleted Int      @default(0)
+  currentStreak          Int      @default(0)
+  longestStreak          Int      @default(0)
+  beginnerCount          Int      @default(0)
+  intermediateCount      Int      @default(0)
+  advancedCount          Int      @default(0)
+  lastCompletedDate      String?
+  activityLog            Json     @default("{}")
+  badges                 Json     @default("[]")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_progress")
+}
+
+model Article {
+  id              String              @id
+  date            String
+  titleEn         String              @db.Text
+  titleZh         String              @db.Text
+  summaryEn       String              @db.Text
+  summaryZh       String              @db.Text
+  content         Json
+  difficulty      String
+  durationSeconds Int
+  audioUrl        String?             @db.Text
+  wordTimestamps  Json?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  questions       ArticleQuestion[]
+  completions     ArticleCompletion[]
+
+  @@map("articles")
+}
+
+model ArticleQuestion {
+  id              String              @id @default(cuid())
+  articleId       String
+  createdByUserId String
+  type            String
+  stem            String              @db.Text
+  options         Json?
+  correctAnswer   String              @db.Text
+  explanation     String              @db.Text
+  knowledgePoints Json                @default("[]")
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  article         Article             @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdByUser   User                @relation(fields: [createdByUserId], references: [id], onDelete: Cascade)
+  userStates      UserQuestionState[]
+
+  @@index([articleId, createdByUserId])
+  @@map("article_questions")
+}
+
+model UserQuestionState {
+  id             String          @id @default(cuid())
+  userId         String
+  questionId     String
+  isBookmarked   Boolean         @default(false)
+  attemptCount   Int             @default(0)
+  correctCount   Int             @default(0)
+  wrongCount     Int             @default(0)
+  lastAnswer     String?         @db.Text
+  lastAnsweredAt DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question       ArticleQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@map("user_question_states")
+}
+
+model ArticleCompletion {
+  id           String   @id @default(cuid())
+  userId       String
+  articleId    String
+  learningDate String
+  completedAt  DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article      Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, articleId])
+  @@index([learningDate, completedAt])
+  @@map("article_completions")
+}
