@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import type { PlazaActivity, PlazaRealtimeEvent, PlazaSnapshot } from '@/types/plaza';
 import { getPlazaSnapshot } from '@/features/plaza';
+import { getAuthToken } from '@/features/auth';
 
 type OnlineUpdatePayload = {
   count: number;
@@ -57,7 +58,7 @@ export function PlazaProvider({ children }: { children: React.ReactNode }) {
     void loadSnapshot();
 
     const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3001';
-    const socket = io(socketUrl, { withCredentials: true, path: '/socket.io/' });
+    const socket = io(socketUrl, { path: '/socket.io/', auth: { token: getAuthToken() || '' } });
 
     socket.on('connect', () => {
       console.warn('[plaza] Socket.IO 已连接', { socketId: socket.id });

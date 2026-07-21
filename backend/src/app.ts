@@ -9,6 +9,7 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { learningRouter } from './modules/learning/learning.routes.js';
 import { questionRouter } from './modules/questions/question.routes.js';
 import { plazaRouter } from './modules/plaza/plaza.routes.js';
+import { plazaInternalRouter } from './modules/plaza/plaza.internal.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -22,4 +23,5 @@ app.use('/api/v1/articles', articleRouter);
 app.use('/api/v1/learning', learningRouter);
 app.use('/api/v1/questions', questionRouter);
 app.use('/api/v1/plaza', plazaRouter);
+app.use('/api/v1/internal/plaza', plazaInternalRouter);
 app.use(errorHandler);

@@ -11,5 +11,7 @@ export const env = {
   databaseUrl: required('DATABASE_URL'),
   redisUrl: required('REDIS_URL'),
   jwtSecret: required('JWT_SECRET'),
+  // Socket.IO 通过此密钥调用“进入广场”内部接口；本地开发未配置时临时复用 JWT_SECRET。
+  plazaInternalSecret: process.env.PLAZA_INTERNAL_SECRET || required('JWT_SECRET'),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:3000',
 };

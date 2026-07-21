@@ -1,6 +1,9 @@
+import { randomUUID } from 'node:crypto';
+import { PlazaActivityType } from '@prisma/client';
+
 import { prisma } from '../../lib/prisma.js';
 import { getShanghaiDate } from '../../lib/date.js';
-import { redis } from '../../lib/redis.js';
+import { publishPlazaEvent, redis } from '../../lib/redis.js';
 import { serializeActivity } from './plaza.events.js';
 
 const presenceKey = 'plaza:presence';
@@ -70,4 +73,26 @@ export async function getPlazaSnapshot() {
     getDailyLeaderboard(), getStreakLeaderboard(), redis.get('plaza:version').catch(() => '0'),
   ]);
   return { onlineCount, activities: activityRows.map(serializeActivity), leaderboards: { daily, streak }, version: Number(version || 0) };
+}
+
+const enterCooldownSeconds = 5 * 60;
+
+export async function createEnterPlazaActivity(userId: string) {
+  const cooldownKey = `plaza:enter-cooldown:${userId}`;
+  const requestId = randomUUID();
+  const acquired = await redis.set(cooldownKey, requestId, 'EX', enterCooldownSeconds, 'NX');
+  if (!acquired) return { created: false, activity: null };
+
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true } });
+  if (!user) {
+    await redis.eval("if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0", 1, cooldownKey, requestId);
+    return null;
+  }
+  const activity = await prisma.plazaActivity.create({
+    data: { userId: user.id, type: PlazaActivityType.ENTER_PLAZA, content: `${user.name || '学习者'} 进入了学习广场` },
+    include: { user: { select: { id: true, name: true } } },
+  });
+  const payload = serializeActivity(activity);
+  await publishPlazaEvent({ type: 'feed.created', activity: payload });
+  return { created: true, activity: payload };
 }
