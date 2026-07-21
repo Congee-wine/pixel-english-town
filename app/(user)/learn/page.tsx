@@ -11,7 +11,8 @@ import { Loading } from '@/components/Loading';
 import { getArticles, markArticleComplete } from '@/services/storageService';
 import { useProgress } from '@/contexts/ProgressContext';
 import { Article, PublicQuizQuestion } from '@/types';
-import { useAuth } from '@/features/auth';
+import { authenticatedApiFetch, useAuth } from '@/features/auth';
+import { getAiSettings, saveAiSettings, testAiConnection } from '@/features/ai';
 
 type QuizGenerationJob = {
   id: string;
@@ -50,15 +51,14 @@ export default function LearnPage() {
       })
       .finally(() => setLoading(false));
 
-    fetch('/api/ai/settings')
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
-        if (!data?.settings) return;
+    getAiSettings()
+      .then((settings) => {
+        if (!settings) return;
         setAiSettingsDraft({
-          provider: data.settings.provider,
-          model: data.settings.model,
+          provider: settings.provider,
+          model: settings.model,
           apiKey: '',
-          apiKeyLast4: data.settings.apiKeyLast4,
+          apiKeyLast4: settings.apiKeyLast4,
         });
       })
       .catch(() => undefined);
@@ -80,7 +80,7 @@ export default function LearnPage() {
     const checkJobs = async () => {
       const results = await Promise.all(jobEntries.map(async ([articleId, job]) => {
         try {
-          const response = await fetch(`/api/quiz/generate/${job.id}`);
+          const response = await authenticatedApiFetch(`/quiz/generate/${job.id}`);
           const data = await response.json();
           if (!response.ok || !data.job || !['ready', 'failed'].includes(data.job.status)) return null;
           return { articleId, job, status: data.job.status as 'ready' | 'failed', error: data.job.error as string | null };
@@ -291,19 +291,13 @@ export default function LearnPage() {
           onClose={() => setIsAiSettingsOpen(false)}
           onSaveDraft={async (settings) => {
             try {
-              const response = await fetch('/api/ai/settings', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ configuration: settings }),
-              });
-              const data = await response.json();
-              if (!response.ok) return { ok: false, error: data.error || 'AI 设置保存失败。' };
+              const data = await saveAiSettings(settings);
 
               setAiSettingsDraft({
-                provider: data.settings.provider,
-                model: data.settings.model,
+                provider: data?.provider || settings.provider,
+                model: data?.model || settings.model,
                 apiKey: '',
-                apiKeyLast4: data.settings.apiKeyLast4,
+                apiKeyLast4: data?.apiKeyLast4,
               });
               setNotice(`${settings.provider === 'deepseek' ? 'DeepSeek' : 'MiMo'} 设置已加密保存。`);
               return { ok: true };
@@ -314,13 +308,8 @@ export default function LearnPage() {
           onRequestTest={async (settings) => {
             setNotice('正在测试 AI 连接…');
             try {
-              const response = await fetch('/api/ai/test', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ configuration: settings }),
-              });
-              const data = await response.json();
-              setNotice(response.ok ? 'AI 连接成功，可以开始测验。' : (data.error || 'AI 连接失败。'));
+              await testAiConnection(settings);
+              setNotice('AI 连接成功，可以开始测验。');
             } catch {
               setNotice('无法连接到 AI 服务，请检查网络后重试。');
             }

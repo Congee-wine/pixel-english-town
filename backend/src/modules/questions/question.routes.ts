@@ -56,7 +56,11 @@ questionRouter.delete(
 questionRouter.get(
   '/articles/:articleId/bookmarks',
   asyncHandler(async (req, res) => {
-    const filters = bookmarkQuerySchema.parse(req.query);
+    const filters = bookmarkQuerySchema.parse(req.query) as {
+      category: 'all' | 'always_correct' | 'wrong';
+      type: 'all' | 'multiple_choice' | 'true_false' | 'fill_blank';
+      wrongCount: 'all' | '1' | '2' | '3';
+    };
     return res.json({ questions: await listBookmarks(req.auth!.sub, idSchema.parse(req.params.articleId), filters) });
   }),
 );

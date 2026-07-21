@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { PublicQuizQuestion, QuizResult } from '../types';
 import { Bookmark, CheckCircle2, XCircle, RotateCcw, Trophy, Loader2, ChevronRight, ChevronLeft } from 'lucide-react';
 import { submitQuestionAnswer, updateQuestionBookmark } from '@/features/questions';
+import { authenticatedApiFetch } from '@/features/auth';
 
 interface ArticleQuizProps {
   articleId: string;
@@ -54,7 +55,7 @@ export const ArticleQuiz: React.FC<ArticleQuizProps> = ({
 
     const restoreLatestJob = async () => {
       try {
-        const response = await fetch(`/api/quiz/generate?articleId=${encodeURIComponent(articleId)}`);
+        const response = await authenticatedApiFetch(`/quiz/generate?articleId=${encodeURIComponent(articleId)}`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || '无法恢复出题任务。');
         if (stopped || !data.job) return;
@@ -80,13 +81,13 @@ export const ArticleQuiz: React.FC<ArticleQuizProps> = ({
 
     const checkJob = async () => {
       try {
-        const response = await fetch(`/api/quiz/generate/${generationJobId}`);
+        const response = await authenticatedApiFetch(`/quiz/generate/${generationJobId}`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || '无法查询出题进度。');
         if (stopped) return;
 
         if (data.job.status === 'ready') {
-          const startResponse = await fetch(`/api/quiz/generate/${generationJobId}/start`, { method: 'POST' });
+          const startResponse = await authenticatedApiFetch(`/quiz/generate/${generationJobId}/start`, { method: 'POST' });
           const startData = await startResponse.json();
           if (!startResponse.ok) throw new Error(startData.error || '无法开始答题。');
           if (stopped) return;
@@ -134,7 +135,7 @@ export const ArticleQuiz: React.FC<ArticleQuizProps> = ({
     setBookmarkedQuestionIds(new Set());
 
     try {
-      const res = await fetch('/api/quiz/generate', {
+      const res = await authenticatedApiFetch('/quiz/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ articleId }),
