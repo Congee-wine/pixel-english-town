@@ -51,6 +51,18 @@ adminArticleRouter.post(
   asyncHandler(async (req, res) => {
     const input = createSchema.parse(req.body);
     const article = await prisma.$transaction(async (transaction) => {
+      // 兼容迁移前已存在的 art-xxx 数据：先将序列校准到现有最大编号，避免重复主键。
+      const existingArticles = await transaction.article.findMany({
+        where: { id: { startsWith: 'art-' } },
+        select: { id: true },
+      });
+      const highestExistingNumber = existingArticles.reduce((highest, existingArticle) => {
+        const value = Number.parseInt(existingArticle.id.slice(4), 10);
+        return Number.isSafeInteger(value) ? Math.max(highest, value) : highest;
+      }, 0);
+      await transaction.$executeRaw(
+        Prisma.sql`UPDATE article_id_sequences SET currentValue = GREATEST(currentValue, ${highestExistingNumber}) WHERE name = 'article'`,
+      );
       await transaction.$executeRaw(
         Prisma.sql`UPDATE article_id_sequences SET currentValue = currentValue + 1 WHERE name = 'article'`,
       );

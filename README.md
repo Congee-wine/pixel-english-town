@@ -1,110 +1,55 @@
-# 像素英语小镇 (Pixel English Town)
+# 像素英语小镇
 
-像素风格的英语学习平台 — 阅读、练习、收集徽章，在小镇里开始今天的英语冒险。
+前端采用 Next.js，业务 API 统一由 Express 提供。仓库按运行职责拆分，前端不再包含 Next API 路由或数据库访问代码。
 
-## 技术栈
+## 目录结构
 
-- **前端**: Next.js 14 + React 18 + TypeScript + Tailwind CSS
-- **数据库**: MySQL（通过 Prisma ORM）
-- **实时通信**: Socket.IO + Redis
-- **认证**: NextAuth.js
-- **包管理**: pnpm
-
-## 本地运行
-
-### 前置条件
-
-- **Node.js** >= 18
-- **pnpm** >= 10（安装：`npm install -g pnpm`）
-- **MySQL** 数据库（本地或远程）
-- **Redis**（广场实时功能需要）
-
-> 本地快速启动 Redis：
->
-> ```bash
-> docker run -d --name redis -p 6379:6379 redis:7-alpine
-> ```
-
-### 1. 克隆项目
-
-```bash
-git clone <repo-url>
-cd pixel-english-town
+```text
+pixel-english-town/
+├── frontend/             # Next.js 页面、组件、静态资源与 Socket.IO 进程
+├── backend/              # Express API、Prisma Client 与服务端密钥
+├── prisma/               # 既有数据库迁移记录
+├── docs/                 # 项目文档
+├── infra/                # 部署与运维配置
+└── AGENTS.md             # 项目协作约束
 ```
 
-### 2. 安装依赖 & 生成 Prisma Client
+## 本地开发
 
-```bash
-pnpm install
+先分别配置环境变量：
+
+```powershell
+# 在本地项目目录执行
+Copy-Item frontend/.env.example frontend/.env
+Copy-Item backend/.env.example backend/.env
 ```
 
-> `pnpm install` 完成后会自动执行 `prisma generate`，根据 `prisma/schema.prisma` 生成 Prisma Client 模型。
-> 如果因为某些原因自动生成失败，手动运行：
->
-> ```bash
-> pnpm db:generate
-> ```
+前端 `.env` 只放浏览器可公开的 API 和 Socket 地址；所有数据库、JWT、Groq、OSS 等密钥只放在 `backend/.env`。
 
-### 3. 配置环境变量
+启动三个进程：
 
-复制环境变量模板并填写实际值：
+```powershell
+# 终端 1：在本地项目目录执行
+pnpm --dir frontend dev
 
-```bash
-cp .env.example .env
+# 终端 2：在本地项目目录执行
+pnpm --dir frontend socket
+
+# 终端 3：在本地项目目录执行
+npm --prefix backend run dev
 ```
 
-编辑 `.env`，至少需要填写：
+## 生产构建
 
-| 变量                     | 说明                                                    |
-| ------------------------ | ------------------------------------------------------- |
-| `DATABASE_URL`           | MySQL 连接字符串                                        |
-| `NEXTAUTH_SECRET`        | 随机密钥（用 `openssl rand -base64 32` 生成）           |
-| `NEXTAUTH_URL`           | 本地 Next.js 地址，默认 `http://localhost:3000`         |
-| `REDIS_URL`              | Redis 连接地址，默认 `redis://127.0.0.1:6379`           |
-| `NEXT_PUBLIC_SOCKET_URL` | 客户端 Socket.IO 连接地址，默认 `http://localhost:3001` |
+```powershell
+# 在服务器项目目录执行
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend build
 
-### 4. 初始化数据库
-
-```bash
-pnpm db:deploy
+# 在服务器 backend 目录执行
+npm ci
+npm run build
+npm run start
 ```
 
-> 该命令只应用仓库中已有的 Prisma migration，保留数据库迁移历史。不要在共享或远程数据库上使用 `db push`。
-
-### 5. 启动开发服务器
-
-**需要同时运行两个进程：**
-
-```bash
-# 终端 1：Next.js 开发服务器（端口 3000）
-pnpm dev
-
-# 终端 2：Socket.IO 实时服务（端口 3001）
-pnpm socket
-```
-
-> ⚠️ **常见问题**：如果只运行 `pnpm dev`，广场页面会因 Socket.IO 未启动而无法连接实时功能。
-
-访问 `http://localhost:3000`。
-
-### 其他常用命令
-
-| 命令               | 说明                                                |
-| ------------------ | --------------------------------------------------- |
-| `pnpm db:generate` | 重新生成 Prisma Client                              |
-| `pnpm db:deploy`   | 应用仓库中已有的数据库迁移                          |
-| `pnpm db:studio`   | 打开 Prisma Studio 可视化查看数据                   |
-| `pnpm socket`      | 启动 Socket.IO 实时服务（广场实时在线、排行榜推送） |
-| `pnpm build`       | 生产构建                                            |
-
-## 项目结构
-
-```
-├── app/              # Next.js App Router 页面
-├── components/       # React 组件
-├── prisma/           # Prisma schema 与数据库迁移
-├── public/           # 静态资源（图片、字体等）
-├── server/           # Socket.IO 服务端
-├── docs/             # 设计文档
-└── infra/            # 部署与运维配置
-```
+部署前请确保 `frontend/.env` 中的 `NEXT_PUBLIC_API_BASE_URL` 指向 Express 的公开地址，`backend/.env` 中的 `CORS_ORIGIN` 指向前端域名。
