@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Users, FileText, Shield, TrendingUp } from 'lucide-react';
 import { Loading } from '@/components/Loading';
+import { authenticatedApiFetch } from '@/features/auth';
 
 interface AdminStats {
   totalUsers: number;
@@ -23,7 +24,7 @@ export default function AdminDashboard() {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch('/api/admin/stats');
+      const response = await authenticatedApiFetch('/admin/stats');
       
       if (!response.ok) {
         throw new Error('获取统计数据失败');

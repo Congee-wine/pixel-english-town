@@ -3,6 +3,7 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 
 import { Book, Calendar, Flame, Lock } from 'lucide-react';
 import { UserStats } from '../types';
 import { DEFAULT_BADGES, type BadgeDefinition } from '@/lib/badges';
+import { authenticatedApiFetch } from '@/features/auth';
 
 interface StatsDashboardProps {
   stats: UserStats;
@@ -75,7 +76,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ stats }) => {
   const [badges, setBadges] = useState<BadgeDefinition[]>(DEFAULT_BADGES);
 
   useEffect(() => {
-    fetch('/api/badges')
+    authenticatedApiFetch('/badges')
       .then(async (response) => {
         const result = (await response.json()) as { success: boolean; data: BadgeDefinition[] | null };
         if (response.ok && result.success && result.data) setBadges(result.data);

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { DEFAULT_BADGES, type BadgeDefinition, type BadgeRuleMetric } from '@/lib/badges';
+import { authenticatedApiFetch } from '@/features/auth';
 
 type BadgeRow = BadgeDefinition & { earnedUserCount: number };
 type ApiResult = { success: boolean; message: string; data: BadgeRow[] | null };
@@ -21,7 +22,7 @@ export default function BadgeManager() {
   const [filter, setFilter] = useState<'all' | 'enabled' | 'disabled'>('all');
   const [message, setMessage] = useState('');
   useEffect(() => {
-    fetch('/api/admin/badges')
+    authenticatedApiFetch('/admin/badges')
       .then(async (r) => {
         const d = (await r.json()) as ApiResult;
         if (r.ok && d.data) {

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowLeft, Save } from 'lucide-react';
 import { DEFAULT_BADGES, parseBadgeDefinitions } from '@/lib/badges';
+import { authenticatedApiFetch } from '@/features/auth';
 
 type ApiResult = { success: boolean; message: string; data: unknown[] | null };
 
@@ -38,14 +39,14 @@ export default function BadgeJsonEditor() {
     }
     setSaving(true);
     try {
-      const currentResponse = await fetch('/api/admin/badges');
+      const currentResponse = await authenticatedApiFetch('/admin/badges');
       const current = (await currentResponse.json()) as ApiResult;
       if (!currentResponse.ok || !current.success || !current.data) {
         setMessage(current.message);
         return;
       }
       const allBadges = [...current.data, parsed[0]];
-      const response = await fetch('/api/admin/badges', {
+      const response = await authenticatedApiFetch('/admin/badges', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ badges: allBadges }),
