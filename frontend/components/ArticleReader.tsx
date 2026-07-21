@@ -645,12 +645,13 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                             color = '#ef4444';
                             textDecoration = 'line-through';
                           } else color = hasBeenRead ? '#14896d' : '#aab69b';
+                          if (isCurrent) color = '#d9480f';
 
                           return (
                             <span
                               key={ii}
                               className="transition-all duration-300 ease-out"
-                              style={{ color, fontWeight: isCurrent ? 600 : undefined, textDecoration }}
+                              style={{ color, fontWeight: isCurrent ? 700 : undefined, textDecoration }}
                             >
                               {item.token}
                             </span>

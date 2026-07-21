@@ -50,7 +50,7 @@
 | 后端       | Node.js、Express、TypeScript、Zod                          |
 | 数据库     | MySQL、Prisma                                              |
 | 认证与安全 | JWT、bcrypt、Helmet、CORS                                  |
-| 其他服务   | Redis、阿里云 OSS、Groq 音频转写与 AI 服务                 |
+| 其他服务   | Redis、阿里云 OSS、Deepgram 音频转写与 AI 服务             |
 
 ## 目录结构
 
@@ -76,7 +76,7 @@ Copy-Item frontend/.env.example frontend/.env
 Copy-Item backend/.env.example backend/.env
 ```
 
-`frontend/.env` 只配置浏览器可公开的 API 和 Socket 地址。数据库、JWT、Redis、OSS、Groq 等服务端配置仅填写在 `backend/.env`，不要提交到仓库。
+`frontend/.env` 只配置浏览器可公开的 API 和 Socket 地址。数据库、JWT、Redis、OSS、Deepgram 等服务端配置仅填写在 `backend/.env`，不要提交到仓库。
 
 ### 2. 安装依赖
 
