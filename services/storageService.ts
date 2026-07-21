@@ -1,12 +1,7 @@
 import { UserProgress, Article } from '../types';
-import { getAuthToken } from '@/features/auth';
+import { API_BASE_URL, authenticatedApiFetch } from '@/features/auth/auth.api';
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1';
-
-function authenticatedHeaders(): HeadersInit {
-  const token = getAuthToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+const apiBaseUrl = API_BASE_URL;
 
 // API Service to replace LocalStorage
 // Note: In a real app you might use SWR or React Query
@@ -24,7 +19,7 @@ export const getArticles = async (): Promise<Article[]> => {
 
 export const getProgress = async (): Promise<UserProgress | null> => {
   try {
-    const res = await fetch(`${apiBaseUrl}/learning/progress`, { headers: authenticatedHeaders() });
+    const res = await authenticatedApiFetch('/learning/progress');
     if (!res.ok) throw new Error('Failed to fetch progress');
     return res.json();
   } catch (e) {
@@ -46,9 +41,9 @@ export const markArticleComplete = async (
   article: Article,
 ): Promise<{ progress: UserProgress | null; newBadges: string[] }> => {
   try {
-    const res = await fetch(`${apiBaseUrl}/learning/articles/${article.id}/complete`, {
+    const res = await authenticatedApiFetch(`/learning/articles/${article.id}/complete`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authenticatedHeaders() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         difficulty: article.difficulty,
       }),

@@ -5,12 +5,7 @@ import { io } from 'socket.io-client';
 import { usePathname } from 'next/navigation';
 
 import type { PlazaActivity, PlazaRealtimeEvent, PlazaSnapshot } from '@/types/plaza';
-
-type PlazaSnapshotResponse = {
-  success: boolean;
-  message: string;
-  data: PlazaSnapshot | null;
-};
+import { getPlazaSnapshot } from '@/features/plaza';
 
 type OnlineUpdatePayload = {
   count: number;
@@ -44,21 +39,16 @@ export function PlazaProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (pathname !== '/plaza') return;
+    // 快照是请求开始时的状态；若期间已收到 Socket 在线人数，不能用旧快照回写它。
+    let hasRealtimeOnlineCount = false;
 
     const loadSnapshot = async () => {
       try {
-        const response = await fetch('/api/plaza/snapshot');
-        const text = await response.text();
-
-        if (!response.ok || !text) {
-          console.error('[plaza] 获取广场快照失败', { status: response.status });
-          return;
-        }
-
-        const result = JSON.parse(text) as PlazaSnapshotResponse;
-        if (result.success && result.data) {
-          setState(result.data);
-        }
+        const snapshot = await getPlazaSnapshot();
+        setState((current) => ({
+          ...snapshot,
+          onlineCount: hasRealtimeOnlineCount ? current.onlineCount : snapshot.onlineCount,
+        }));
       } catch (error: unknown) {
         console.error('[plaza] 获取广场快照失败', error);
       }
@@ -79,6 +69,7 @@ export function PlazaProvider({ children }: { children: React.ReactNode }) {
       console.warn('[plaza] Socket.IO 已断开', { reason });
     });
     socket.on('plaza:online-update', ({ count }: OnlineUpdatePayload) => {
+      hasRealtimeOnlineCount = true;
       setState((current) => ({ ...current, onlineCount: count }));
     });
     socket.on('plaza:feed', (event: PlazaRealtimeEvent) => {

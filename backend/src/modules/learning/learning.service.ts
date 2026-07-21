@@ -89,20 +89,3 @@ export async function completeArticle(userId: string, articleId: string, difficu
   }
   return result;
 }
-
-function normalizeFillAnswer(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
-}
-
-export async function submitAttempt(userId: string, questionId: string, answer: string) {
-  const question = await prisma.articleQuestion.findFirst({ where: { id: questionId, createdByUserId: userId } });
-  if (!question) return null;
-  const submitted = answer.trim();
-  const correct = question.type === 'multiple_choice' ? submitted.toUpperCase() === question.correctAnswer.toUpperCase() : question.type === 'true_false' ? submitted.toLowerCase() === question.correctAnswer.toLowerCase() : normalizeFillAnswer(submitted) === normalizeFillAnswer(question.correctAnswer);
-  await prisma.userQuestionState.upsert({
-    where: { userId_questionId: { userId, questionId } },
-    create: { userId, questionId, attemptCount: 1, correctCount: correct ? 1 : 0, wrongCount: correct ? 0 : 1, lastAnswer: submitted, lastAnsweredAt: new Date() },
-    update: { attemptCount: { increment: 1 }, ...(correct ? { correctCount: { increment: 1 } } : { wrongCount: { increment: 1 } }), lastAnswer: submitted, lastAnsweredAt: new Date() },
-  });
-  return { correct, correctAnswer: question.correctAnswer, explanation: question.explanation };
-}

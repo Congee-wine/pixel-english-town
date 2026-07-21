@@ -1,7 +1,7 @@
 import type { AuthResponse } from './auth.types';
 
 const TOKEN_KEY = 'pixel-english-town-token';
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1';
 
 async function request<T>(path: string, options: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -23,6 +23,15 @@ export function saveAuthToken(token: string): void {
 
 export function clearAuthToken(): void {
   window.localStorage.removeItem(TOKEN_KEY);
+}
+
+/** 供已登录功能调用 Express 接口，自动附带当前 JWT。 */
+export function authenticatedApiFetch(path: string, options: RequestInit = {}): Promise<Response> {
+  const token = getAuthToken();
+  return fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },
+  });
 }
 
 export async function login(input: { email: string; password: string }): Promise<AuthResponse> {

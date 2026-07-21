@@ -3,24 +3,17 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, Bookmark, Loader2, X } from 'lucide-react';
 import { Article, PublicQuizQuestion, QuizQuestionType } from '@/types';
+import {
+  createWrongQuestionPractice,
+  getQuestionBookmarks,
+  getQuestionLearningAnalysis,
+  type BookmarkQuestion,
+  type QuestionLearningAnalysis,
+} from '@/features/questions';
 
 type Category = 'all' | 'always_correct' | 'wrong';
 type TypeFilter = 'all' | QuizQuestionType;
 type WrongCountFilter = 'all' | '1' | '2' | '3';
-
-type BookmarkQuestion = {
-  id: string;
-  type: QuizQuestionType;
-  question: string;
-  options?: string[];
-  knowledgePoints: string[];
-  stats: {
-    attemptCount: number;
-    correctCount: number;
-    wrongCount: number;
-    lastAnsweredAt: string | null;
-  };
-};
 
 const categoryLabels: Record<Category, string> = {
   all: '全部',
@@ -43,23 +36,6 @@ const knowledgePointLabels: Record<string, string> = {
   grammar_structure: '语法结构',
 };
 
-type Performance = {
-  key: string;
-  bookmarkedCount: number;
-  attemptedQuestionCount: number;
-  attemptCount: number;
-  correctCount: number;
-  wrongCount: number;
-  accuracy: number | null;
-};
-
-type LearningAnalysis = {
-  overview: Omit<Performance, 'key'>;
-  typePerformance: Performance[];
-  knowledgePointPerformance: Performance[];
-  weakPoints: Performance[];
-};
-
 export function ArticleQuestionFolderDrawer({ article, onClose, onPractice }: { article: Article; onClose: () => void; onPractice: (questions: PublicQuizQuestion[], title: string) => void }) {
   const [category, setCategory] = useState<Category>('all');
   const [type, setType] = useState<TypeFilter>('all');
@@ -69,7 +45,7 @@ export function ArticleQuestionFolderDrawer({ article, onClose, onPractice }: { 
   const [error, setError] = useState<string | null>(null);
   const [isCreatingPractice, setIsCreatingPractice] = useState(false);
   const [isAnalysisOpen, setIsAnalysisOpen] = useState(false);
-  const [analysis, setAnalysis] = useState<LearningAnalysis | null>(null);
+  const [analysis, setAnalysis] = useState<QuestionLearningAnalysis | null>(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
@@ -79,10 +55,7 @@ export function ArticleQuestionFolderDrawer({ article, onClose, onPractice }: { 
       setLoading(true);
       setError(null);
       try {
-        const params = new URLSearchParams({ category, type, wrongCount });
-        const response = await fetch(`/api/articles/${article.id}/question-bookmarks?${params}`, { signal: controller.signal });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || '加载收藏题目失败。');
+        const data = await getQuestionBookmarks(article.id, { category, type, wrongCount }, controller.signal);
         setQuestions(data.questions);
       } catch (loadError) {
         if (controller.signal.aborted) return;
@@ -100,9 +73,7 @@ export function ArticleQuestionFolderDrawer({ article, onClose, onPractice }: { 
     setIsCreatingPractice(true);
     setError(null);
     try {
-      const response = await fetch(`/api/articles/${article.id}/wrong-question-practice`, { method: 'POST' });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || '创建错题练习失败。');
+      const data = await createWrongQuestionPractice(article.id);
       onPractice(data.questions, `错题随机练习（${data.questions.length}题）`);
     } catch (practiceError) {
       setError(practiceError instanceof Error ? practiceError.message : '创建错题练习失败。');
@@ -121,9 +92,7 @@ export function ArticleQuestionFolderDrawer({ article, onClose, onPractice }: { 
     setAnalysisLoading(true);
     setAnalysisError(null);
     try {
-      const response = await fetch(`/api/articles/${article.id}/question-learning-analysis`);
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || '加载学习分析失败。');
+      const data = await getQuestionLearningAnalysis(article.id);
       setAnalysis(data);
     } catch (analysisLoadError) {
       setAnalysisError(analysisLoadError instanceof Error ? analysisLoadError.message : '加载学习分析失败。');

@@ -7,6 +7,8 @@ import { errorHandler } from './middleware/error.js';
 import { articleRouter } from './modules/articles/article.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { learningRouter } from './modules/learning/learning.routes.js';
+import { questionRouter } from './modules/questions/question.routes.js';
+import { plazaRouter } from './modules/plaza/plaza.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -18,4 +20,6 @@ app.get('/api/v1/health', (_req, res) => res.json({ status: 'ok' }));
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/articles', articleRouter);
 app.use('/api/v1/learning', learningRouter);
+app.use('/api/v1/questions', questionRouter);
+app.use('/api/v1/plaza', plazaRouter);
 app.use(errorHandler);

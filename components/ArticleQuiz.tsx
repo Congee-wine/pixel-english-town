@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { PublicQuizQuestion, QuizResult } from '../types';
 import { Bookmark, CheckCircle2, XCircle, RotateCcw, Trophy, Loader2, ChevronRight, ChevronLeft } from 'lucide-react';
+import { submitQuestionAnswer, updateQuestionBookmark } from '@/features/questions';
 
 interface ArticleQuizProps {
   articleId: string;
@@ -154,13 +155,7 @@ export const ArticleQuiz: React.FC<ArticleQuizProps> = ({
     setError(null);
 
     try {
-      const response = await fetch(`/api/questions/${currentQuestion.id}/attempt`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answer }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || '提交答案失败。');
+      const data = await submitQuestionAnswer(currentQuestion.id, answer);
 
       setUserAnswer(answer);
       setShowExplanation(true);
@@ -214,11 +209,7 @@ export const ArticleQuiz: React.FC<ArticleQuizProps> = ({
     setError(null);
 
     try {
-      const response = await fetch(`/api/questions/${questionId}/bookmark`, {
-        method: isBookmarked ? 'DELETE' : 'POST',
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || '更新收藏失败。');
+      const data = await updateQuestionBookmark(questionId, !isBookmarked);
 
       setBookmarkedQuestionIds((previous) => {
         const next = new Set(previous);
