@@ -6,6 +6,7 @@ import { Bookmark, CheckCircle2, Calendar, Trophy, Mic, Square, BookOpen, BookOp
 import { Viewer } from '@bytemd/react';
 import gfm from '@bytemd/plugin-gfm';
 import { alignWords, WordStatus } from '../lib/textDiff';
+import { authenticatedApiFetch } from '@/features/auth';
 
 interface ArticleReaderProps {
   article: Article;
@@ -356,10 +357,11 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
     setProcessingKey(sentKey);
     try {
       const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-      const form = new FormData();
-      form.append('audio', blob, 'recording.webm');
-
-      const res = await fetch('/api/speaking-eval', { method: 'POST', body: form });
+      const res = await authenticatedApiFetch('/speaking/eval', {
+        method: 'POST',
+        headers: { 'Content-Type': blob.type || 'audio/webm' },
+        body: blob,
+      });
       if (!res.ok) {
         const { error } = await res.json();
         alert(`转录失败：${error}`);

@@ -83,6 +83,14 @@ model Article {
   @@map("articles")
 }
 
+model ArticleIdSequence {
+  name         String   @id
+  currentValue Int
+  updatedAt    DateTime @updatedAt
+
+  @@map("article_id_sequences")
+}
+
 model ArticleQuestion {
   id              String              @id @default(cuid())
   articleId       String

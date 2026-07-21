@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Edit, Trash2, Plus } from 'lucide-react';
+import { authenticatedApiFetch } from '@/features/auth';
 
 interface Article {
   id: string;
@@ -32,7 +33,7 @@ export default function ArticleList() {
 
   const fetchArticles = async () => {
     try {
-      const response = await fetch('/api/admin/articles');
+      const response = await authenticatedApiFetch('/admin/articles');
       
       if (!response.ok) {
         throw new Error('获取文章列表失败');
@@ -54,7 +55,7 @@ export default function ArticleList() {
 
     setDeleteId(id);
     try {
-      const response = await fetch(`/api/admin/articles/${id}`, {
+      const response = await authenticatedApiFetch(`/admin/articles/${id}`, {
         method: 'DELETE',
       });
 

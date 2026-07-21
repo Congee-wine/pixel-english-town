@@ -6,6 +6,7 @@ import { Difficulty } from '@/types';
 import { Editor } from '@bytemd/react';
 import gfm from '@bytemd/plugin-gfm';
 import OssUploader from './OssUploader';
+import { authenticatedApiFetch } from '@/features/auth';
 
 interface ContentBlock {
   en: string;
@@ -133,7 +134,7 @@ export default function ArticleForm({ mode, articleId }: ArticleFormProps) {
 
   const fetchArticle = async () => {
     try {
-      const response = await fetch(`/api/admin/articles/${articleId}`);
+      const response = await authenticatedApiFetch(`/admin/articles/${articleId}`);
       
       if (!response.ok) {
         throw new Error('获取文章失败');
@@ -181,12 +182,12 @@ export default function ArticleForm({ mode, articleId }: ArticleFormProps) {
       const durationSeconds = formData.durationSeconds > 0 ? formData.durationSeconds : calculatedDuration;
 
       const url = mode === 'create' 
-        ? '/api/admin/articles'
-        : `/api/admin/articles/${articleId}`;
+        ? '/admin/articles'
+        : `/admin/articles/${articleId}`;
       
       const method = mode === 'create' ? 'POST' : 'PUT';
 
-      const response = await fetch(url, {
+      const response = await authenticatedApiFetch(url, {
         method,
         headers: {
           'Content-Type': 'application/json',
