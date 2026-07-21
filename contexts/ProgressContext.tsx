@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { UserProgress } from '@/types';
 import { getProgress } from '@/services/storageService';
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/features/auth';
 
 interface ProgressContextType {
   progress: UserProgress | null;
@@ -15,7 +15,7 @@ interface ProgressContextType {
 const ProgressContext = createContext<ProgressContextType | undefined>(undefined);
 
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
-  const { status } = useSession();
+  const { status } = useAuth();
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

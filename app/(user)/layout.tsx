@@ -1,8 +1,9 @@
 'use client';
 
-import { useSession, signOut } from 'next-auth/react';
+import { Landmark, LogOut, Map, ShieldCheck, UserRound } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Landmark, Map, UserRound, LogOut, ShieldCheck } from 'lucide-react';
+
+import { useAuth } from '@/features/auth';
 
 const navItems = [
   { href: '/town', label: '小镇', icon: Map },
@@ -11,10 +12,15 @@ const navItems = [
 ];
 
 export default function UserLayout({ children }: { children: React.ReactNode }) {
-  const { data: session } = useSession();
+  const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const isActive = (href: string) => pathname === href || (href === '/plaza' && pathname?.startsWith('/learn'));
+
+  function handleLogout() {
+    logout();
+    router.push('/');
+  }
 
   return (
     <div className="min-h-screen bg-[#edf0df] pb-16 text-slate-900 md:pb-0">
@@ -23,9 +29,9 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
           <button onClick={() => router.push('/town')} className="font-black tracking-wide text-amber-200">PIXEL ENGLISH TOWN</button>
           <nav className="hidden items-center gap-1 md:flex">
             {navItems.map(({ href, label, icon: Icon }) => <button key={href} onClick={() => router.push(href)} className={`flex items-center gap-2 px-3 py-2 text-sm font-bold ${isActive(href) ? 'bg-amber-400 text-slate-900 shadow-[3px_3px_0_#7c2d12]' : 'text-slate-200 hover:bg-slate-700'}`}><Icon size={16} />{label}</button>)}
-            {session?.user?.role === 'admin' && <button onClick={() => router.push('/admin')} className="ml-2 flex items-center gap-1 text-xs font-bold text-purple-200 hover:text-white"><ShieldCheck size={15} />后台</button>}
+            {user?.role === 'admin' && <button onClick={() => router.push('/admin')} className="ml-2 flex items-center gap-1 text-xs font-bold text-purple-200 hover:text-white"><ShieldCheck size={15} />后台</button>}
           </nav>
-          <div className="flex items-center gap-3"><span className="hidden text-sm font-bold text-amber-100 sm:block">{session?.user?.name || '学习者'}</span><button onClick={() => signOut({ callbackUrl: '/' })} className="text-slate-300 hover:text-red-300" title="退出登录"><LogOut size={18} /></button></div>
+          <div className="flex items-center gap-3"><span className="hidden text-sm font-bold text-amber-100 sm:block">{user?.name || '学习者'}</span><button onClick={handleLogout} className="text-slate-300 hover:text-red-300" title="退出登录"><LogOut size={18} /></button></div>
         </div>
       </header>
       <main>{children}</main>

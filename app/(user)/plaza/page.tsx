@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/features/auth';
 
 import { Loading } from '@/components/Loading';
 import { PlazaDialog } from '@/components/plaza/PlazaDialog';
@@ -26,7 +26,7 @@ function formatActivityTime(createdAt: string): string {
 }
 
 export default function PlazaPage() {
-  const { status } = useSession();
+  const { status } = useAuth();
   const router = useRouter();
   const { onlineCount, activities, leaderboards, realtimeActivity } = usePlaza();
   const [activeLeaderboard, setActiveLeaderboard] = useState<ActiveLeaderboard>('daily');

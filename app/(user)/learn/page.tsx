@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
 import { BookOpen, Check, X } from 'lucide-react';
 import { ArticleReader } from '@/components/ArticleReader';
 import { ArticleShelf } from '@/components/ArticleShelf';
@@ -12,6 +11,7 @@ import { Loading } from '@/components/Loading';
 import { getArticles, markArticleComplete } from '@/services/storageService';
 import { useProgress } from '@/contexts/ProgressContext';
 import { Article, PublicQuizQuestion } from '@/types';
+import { useAuth } from '@/features/auth';
 
 type QuizGenerationJob = {
   id: string;
@@ -19,7 +19,7 @@ type QuizGenerationJob = {
 };
 
 export default function LearnPage() {
-  const { status } = useSession();
+  const { status } = useAuth();
   const { progress, loading: progressLoading, refreshProgress } = useProgress();
   const [articles, setArticles] = useState<Article[]>([]);
   const [article, setArticle] = useState<Article | null>(null);

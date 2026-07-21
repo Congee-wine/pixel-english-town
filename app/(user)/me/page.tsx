@@ -1,14 +1,15 @@
 'use client';
 
-import { useSession } from 'next-auth/react';
 import { KeyRound, MapPinned, Sparkles } from 'lucide-react';
 import { Loading } from '@/components/Loading';
 import { StatsDashboard } from '@/components/StatsDashboard';
 import { useProgress } from '@/contexts/ProgressContext';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/features/auth';
 
 export default function MePage() {
-  const { data: session, status } = useSession();
+  const { user: sessionUser, status } = useAuth();
+  const session = sessionUser ? { user: sessionUser } : null;
   const { progress, loading } = useProgress();
   const router = useRouter();
 

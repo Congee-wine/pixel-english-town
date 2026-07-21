@@ -9,6 +9,7 @@ function required(name: string): string {
 export const env = {
   port: Number(process.env.API_PORT || 4000),
   databaseUrl: required('DATABASE_URL'),
+  redisUrl: required('REDIS_URL'),
   jwtSecret: required('JWT_SECRET'),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:3000',
 };

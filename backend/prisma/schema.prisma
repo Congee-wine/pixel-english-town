@@ -20,6 +20,7 @@ model User {
   articleQuestions  ArticleQuestion[]
   questionStates    UserQuestionState[]
   articleCompletions ArticleCompletion[]
+  plazaActivities  PlazaActivity[]
 
   @@map("users")
 }
@@ -116,4 +117,32 @@ model ArticleCompletion {
   @@unique([userId, articleId])
   @@index([learningDate, completedAt])
   @@map("article_completions")
+}
+
+enum PlazaActivityType {
+  ENTER_PLAZA
+  ARTICLE_COMPLETED
+  BADGE_EARNED
+}
+
+model PlazaActivity {
+  id        String            @id @default(cuid())
+  userId    String
+  type      PlazaActivityType
+  content   String            @db.VarChar(500)
+  metadata  Json?
+  createdAt DateTime          @default(now())
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("plaza_activities")
+}
+
+model BadgeConfig {
+  id        String   @id
+  badges    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("badge_configs")
 }

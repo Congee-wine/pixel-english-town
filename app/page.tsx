@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import { AuthForm } from '@/components/AuthForm';
 import { Loading } from '@/components/Loading';
+import { useAuth } from '@/features/auth';
 
 const TYPEWRITER_INTERVAL_MS = 70;
 const CHARACTERS_PER_LINE = 10;
@@ -46,7 +46,8 @@ function TypewriterText({ text }: TypewriterTextProps) {
 }
 
 export default function HomePage() {
-  const { data: session, status } = useSession();
+  const { user, status } = useAuth();
+  const session = user ? { user } : null;
   const router = useRouter();
   const [showAuth, setShowAuth] = useState(false);
 
