@@ -1,8 +1,6 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { signIn, signOut } from 'next-auth/react';
-
 import { clearAuthToken, getCurrentUser, login as loginRequest, register as registerRequest, saveAuthToken } from './auth.api';
 import type { AuthStatus, AuthUser } from './auth.types';
 
@@ -42,17 +40,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (input: { email: string; password: string }) => {
     await authenticate(() => loginRequest(input));
-    await signIn('credentials', { redirect: false, ...input });
   }, [authenticate]);
   const register = useCallback(async (input: { email: string; password: string; name?: string }) => {
     await authenticate(() => registerRequest(input));
-    await signIn('credentials', { redirect: false, email: input.email, password: input.password });
   }, [authenticate]);
   const logout = useCallback(() => {
     clearAuthToken();
     setUser(null);
     setStatus('unauthenticated');
-    void signOut({ redirect: false });
   }, []);
 
   const value = useMemo(() => ({ user, status, login, register, logout }), [user, status, login, register, logout]);

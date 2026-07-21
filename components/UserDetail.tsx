@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Mail, Calendar, Shield, TrendingUp, Award } from 'lucide-react';
+import { authenticatedApiFetch } from '@/features/auth';
 
 interface UserProgress {
   id: string;
@@ -41,7 +42,7 @@ export default function UserDetail({ userId }: UserDetailProps) {
 
   const fetchUser = async () => {
     try {
-      const response = await fetch(`/api/admin/users/${userId}`);
+      const response = await authenticatedApiFetch(`/admin/users/${userId}`);
       
       if (!response.ok) {
         throw new Error('获取用户详情失败');
@@ -62,7 +63,7 @@ export default function UserDetail({ userId }: UserDetailProps) {
     }
 
     try {
-      const response = await fetch(`/api/admin/users/${userId}`, {
+      const response = await authenticatedApiFetch(`/admin/users/${userId}`, {
         method: 'DELETE',
       });
 
@@ -79,7 +80,7 @@ export default function UserDetail({ userId }: UserDetailProps) {
 
   const handleRoleChange = async (newRole: string) => {
     try {
-      const response = await fetch(`/api/admin/users/${userId}/role`, {
+      const response = await authenticatedApiFetch(`/admin/users/${userId}/role`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

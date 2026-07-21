@@ -210,7 +210,7 @@ export default function ArticleForm({ mode, articleId }: ArticleFormProps) {
     setTranscribing(true);
     setTranscribeResult(null);
     try {
-      const res = await fetch(`/api/admin/articles/${articleId}/transcribe`, { method: 'POST' });
+      const res = await authenticatedApiFetch(`/admin/articles/${articleId}/transcribe`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || '生成失败');
       setTranscribeResult(`成功生成 ${data.wordCount} 个单词的时间戳`);

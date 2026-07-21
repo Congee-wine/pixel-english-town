@@ -3,7 +3,7 @@ import { ZodError } from 'zod';
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (typeof error === 'object' && error && 'type' in error && (error as { type?: unknown }).type === 'entity.too.large') {
-    res.status(413).json({ error: 'PAYLOAD_TOO_LARGE', message: '上传的音频不能超过 25MB。' });
+    res.status(413).json({ error: 'PAYLOAD_TOO_LARGE', message: '上传文件超过大小限制。' });
     return;
   }
   if (error instanceof ZodError) {

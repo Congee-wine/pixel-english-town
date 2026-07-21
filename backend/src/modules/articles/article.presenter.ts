@@ -1,5 +1,7 @@
 import type { Article, Prisma } from '@prisma/client';
 
+import { getOssAudioKey, getOssSignedUrl } from '../../lib/oss.js';
+
 type ArticleRecord = Pick<Article, 'id' | 'date' | 'titleEn' | 'titleZh' | 'summaryEn' | 'summaryZh' | 'content' | 'difficulty' | 'durationSeconds' | 'audioUrl' | 'wordTimestamps'>;
 
 function isBilingualBlock(value: Prisma.JsonValue): value is { en: string; zh: string } {
@@ -14,6 +16,7 @@ function asContent(value: Prisma.JsonValue) {
 
 /** 将数据库字段映射为现有阅读页使用的 Article 数据结构。 */
 export function presentArticle(article: ArticleRecord) {
+  const ossAudioKey = article.audioUrl ? getOssAudioKey(article.audioUrl) : null;
   return {
     id: article.id,
     date: article.date,
@@ -23,7 +26,7 @@ export function presentArticle(article: ArticleRecord) {
     // 旧文章数据使用首字母大写，保持原有前端 Difficulty 枚举兼容。
     difficulty: article.difficulty,
     durationSeconds: article.durationSeconds,
-    audioUrl: article.audioUrl ?? undefined,
+    audioUrl: ossAudioKey ? getOssSignedUrl(ossAudioKey) : article.audioUrl ?? undefined,
     wordTimestamps: article.wordTimestamps ?? null,
   };
 }

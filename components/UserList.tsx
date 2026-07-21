@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Eye, Trash2, Shield, User } from 'lucide-react';
+import { authenticatedApiFetch } from '@/features/auth';
 
 interface UserData {
   id: string;
@@ -24,7 +25,7 @@ export default function UserList() {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch('/api/admin/users');
+      const response = await authenticatedApiFetch('/admin/users');
       
       if (!response.ok) {
         throw new Error('获取用户列表失败');
@@ -46,7 +47,7 @@ export default function UserList() {
 
     setDeleteId(id);
     try {
-      const response = await fetch(`/api/admin/users/${id}`, {
+      const response = await authenticatedApiFetch(`/admin/users/${id}`, {
         method: 'DELETE',
       });
 
@@ -66,7 +67,7 @@ export default function UserList() {
 
   const handleRoleChange = async (userId: string, newRole: string) => {
     try {
-      const response = await fetch(`/api/admin/users/${userId}/role`, {
+      const response = await authenticatedApiFetch(`/admin/users/${userId}/role`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

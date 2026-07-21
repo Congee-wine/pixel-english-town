@@ -144,8 +144,8 @@ export const ArticleQuiz: React.FC<ArticleQuizProps> = ({
       if (!res.ok) throw new Error(data.error || '生成失败');
       setGenerationJobId(data.job.id);
       onGenerationJobChange?.(data.job.id);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (error: unknown) {
+      setError(error instanceof Error ? error.message : '生成失败，请稍后重试。');
       setPhase('idle');
     }
   };
