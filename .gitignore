@@ -30,3 +30,6 @@ pnpm-debug.log*
 *.png
 !frontend/public/images/
 !frontend/public/images/**
+
+!assets/
+!assets/*.png
